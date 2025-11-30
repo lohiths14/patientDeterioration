@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/lib/theme-provider";
 import Dashboard from "@/pages/dashboard";
 import PatientDetail from "@/pages/patient-detail";
+import CommandCenter from "@/pages/command-center";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -13,6 +14,7 @@ function Router() {
     <Switch>
       <Route path="/" component={Dashboard} />
       <Route path="/patient/:id" component={PatientDetail} />
+      <Route path="/command-center" component={CommandCenter} />
       <Route component={NotFound} />
     </Switch>
   );

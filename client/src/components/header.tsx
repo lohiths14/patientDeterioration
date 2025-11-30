@@ -2,6 +2,7 @@ import { Activity, Bell, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ThemeToggle } from "./theme-toggle";
+import { DemoButton } from "./demo-mode";
 import { cn } from "@/lib/utils";
 
 interface HeaderProps {
@@ -23,12 +24,14 @@ export function Header({ alertCount = 0, onRefresh, isRefreshing = false }: Head
               Patient Deterioration Prediction
             </h1>
             <p className="text-xs text-muted-foreground">
-              MetaMinds | Real-time Monitoring
+              AI-Powered Clinical Decision Support
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
+          <DemoButton />
+
           <Button
             variant="ghost"
             size="icon"

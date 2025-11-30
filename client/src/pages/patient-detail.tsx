@@ -4,11 +4,14 @@ import { Header } from "@/components/header";
 import { VitalSignCard } from "@/components/vital-sign-card";
 import { VitalsChart } from "@/components/vitals-chart";
 import { RiskBadge } from "@/components/risk-badge";
+import { AICopilotPanel } from "@/components/ai-copilot-panel";
+import { ScenarioSimulator } from "@/components/scenario-simulator";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
   ArrowLeft, 
   MapPin, 
@@ -19,7 +22,8 @@ import {
   TrendingUp,
   AlertTriangle,
   FileText,
-  User
+  Beaker,
+  Sparkles
 } from "lucide-react";
 import { format, formatDistanceToNow } from "date-fns";
 import type { Patient } from "@shared/schema";
@@ -195,37 +199,7 @@ export default function PatientDetail() {
               </CardContent>
             </Card>
 
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="flex items-center gap-2 text-lg">
-                  <Brain className="h-5 w-5" />
-                  AI Risk Assessment
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-muted-foreground">Confidence Score</span>
-                  <Badge variant="outline" className="font-mono">
-                    {patient.riskScore}%
-                  </Badge>
-                </div>
-                <div className="h-2 bg-muted rounded-full overflow-hidden">
-                  <div 
-                    className={`h-full transition-all rounded-full ${
-                      patient.riskLevel === "low" ? "bg-emerald-500" :
-                      patient.riskLevel === "medium" ? "bg-amber-500" :
-                      patient.riskLevel === "high" ? "bg-orange-500" :
-                      "bg-destructive"
-                    }`}
-                    style={{ width: `${patient.riskScore}%` }}
-                  />
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  AI model continuously analyzes vital sign patterns to predict deterioration risk.
-                  Higher scores indicate greater confidence in the risk assessment.
-                </p>
-              </CardContent>
-            </Card>
+            <ScenarioSimulator patientId={patient.id} currentVitals={vitals} />
           </div>
 
           <div className="lg:col-span-2 space-y-6">
@@ -278,9 +252,26 @@ export default function PatientDetail() {
               </CardContent>
             </Card>
 
-            {patient.vitalsHistory && patient.vitalsHistory.length > 0 && (
-              <VitalsChart history={patient.vitalsHistory} />
-            )}
+            <Tabs defaultValue="insights" className="w-full">
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="insights" className="gap-2" data-testid="tab-ai-insights">
+                  <Sparkles className="h-4 w-4" />
+                  AI Insights
+                </TabsTrigger>
+                <TabsTrigger value="history" className="gap-2" data-testid="tab-vital-history">
+                  <TrendingUp className="h-4 w-4" />
+                  Vital History
+                </TabsTrigger>
+              </TabsList>
+              <TabsContent value="insights" className="mt-4">
+                <AICopilotPanel patientId={patient.id} />
+              </TabsContent>
+              <TabsContent value="history" className="mt-4">
+                {patient.vitalsHistory && patient.vitalsHistory.length > 0 && (
+                  <VitalsChart history={patient.vitalsHistory} />
+                )}
+              </TabsContent>
+            </Tabs>
           </div>
         </div>
       </main>

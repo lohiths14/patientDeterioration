@@ -1,6 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { generatePatientInsights, simulateScenario } from "./ai-copilot";
 
 export async function registerRoutes(
   httpServer: Server,
@@ -27,6 +28,35 @@ export async function registerRoutes(
     } catch (error) {
       console.error("Error fetching patient:", error);
       res.status(500).json({ error: "Failed to fetch patient" });
+    }
+  });
+
+  app.get("/api/patients/:id/insights", async (req, res) => {
+    try {
+      const patient = await storage.getPatient(req.params.id);
+      if (!patient) {
+        return res.status(404).json({ error: "Patient not found" });
+      }
+      const insights = await generatePatientInsights(patient);
+      res.json(insights);
+    } catch (error) {
+      console.error("Error generating insights:", error);
+      res.status(500).json({ error: "Failed to generate AI insights" });
+    }
+  });
+
+  app.post("/api/patients/:id/simulate", async (req, res) => {
+    try {
+      const patient = await storage.getPatient(req.params.id);
+      if (!patient) {
+        return res.status(404).json({ error: "Patient not found" });
+      }
+      const { oxygenFlow, fluidBolus, medication } = req.body;
+      const result = await simulateScenario(patient, { oxygenFlow, fluidBolus, medication });
+      res.json(result);
+    } catch (error) {
+      console.error("Error running simulation:", error);
+      res.status(500).json({ error: "Failed to run simulation" });
     }
   });
 

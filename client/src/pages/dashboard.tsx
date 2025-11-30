@@ -15,7 +15,8 @@ import {
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent } from "@/components/ui/card";
-import { Search, Filter, LayoutGrid, List, Wifi } from "lucide-react";
+import { Search, Filter, LayoutGrid, List, Wifi, Zap } from "lucide-react";
+import { Link } from "wouter";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import type { Patient, Alert, WardSummary as WardSummaryType, RiskLevel } from "@shared/schema";
 
@@ -99,6 +100,12 @@ export default function Dashboard() {
               <span>Last updated: {lastUpdated.toLocaleTimeString()}</span>
             </div>
           </div>
+          <Link href="/command-center">
+            <Button className="gap-2" data-testid="button-command-center">
+              <Zap className="h-4 w-4" />
+              Command Center
+            </Button>
+          </Link>
         </div>
 
         {summaryLoading ? (
