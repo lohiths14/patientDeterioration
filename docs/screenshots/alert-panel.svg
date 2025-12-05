@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="500" viewBox="0 0 400 500">
+  <defs>
+    <linearGradient id="bg3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1e293b;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#0f172a;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <rect width="400" height="500" fill="url(#bg3)"/>
+  
+  <!-- Panel Container -->
+  <rect x="10" y="10" width="380" height="480" rx="12" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  
+  <!-- Header -->
+  <rect x="20" y="20" width="40" height="40" rx="8" fill="#450a0a"/>
+  <text x="32" y="47" font-family="system-ui, sans-serif" font-size="18">🔔</text>
+  <text x="70" y="38" font-family="system-ui, sans-serif" font-size="16" font-weight="bold" fill="white">Active Alerts</text>
+  <text x="70" y="55" font-family="system-ui, sans-serif" font-size="12" fill="#94a3b8">8 requiring attention</text>
+  <rect x="330" y="28" width="50" height="28" rx="14" fill="#ef4444">
+    <animate attributeName="opacity" values="1;0.6;1" dur="2s" repeatCount="indefinite"/>
+  </rect>
+  <text x="347" y="47" font-family="system-ui, sans-serif" font-size="14" font-weight="bold" fill="white">8</text>
+  
+  <!-- Alert 1 - Critical -->
+  <rect x="20" y="80" width="360" height="100" rx="8" fill="#450a0a" stroke="#ef4444" stroke-width="1"/>
+  <rect x="30" y="90" width="30" height="30" rx="6" fill="#7f1d1d"/>
+  <text x="38" y="112" font-family="system-ui, sans-serif" font-size="14">❌</text>
+  <text x="70" y="105" font-family="system-ui, sans-serif" font-size="13" font-weight="bold" fill="#fca5a5">John Smith</text>
+  <rect x="170" y="92" width="70" height="20" rx="4" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="182" y="106" font-family="system-ui, sans-serif" font-size="10" fill="#94a3b8">Room 101</text>
+  <text x="70" y="125" font-family="system-ui, sans-serif" font-size="12" fill="white">Critical: SpO2 dropped below 90%</text>
+  <rect x="70" y="135" width="50" height="18" rx="4" fill="#1e293b"/>
+  <text x="80" y="148" font-family="system-ui, sans-serif" font-size="9" fill="#94a3b8">SpO2</text>
+  <rect x="125" y="135" width="70" height="18" rx="4" fill="#1e293b"/>
+  <text x="135" y="148" font-family="system-ui, sans-serif" font-size="9" fill="#94a3b8">Heart Rate</text>
+  <text x="70" y="170" font-family="system-ui, sans-serif" font-size="10" fill="#64748b">🕐 2 minutes ago</text>
+  <rect x="250" y="155" width="60" height="24" rx="4" fill="#334155"/>
+  <text x="258" y="171" font-family="system-ui, sans-serif" font-size="10" fill="white">✓ Ack</text>
+  <rect x="315" y="155" width="55" height="24" rx="4" fill="#3b82f6"/>
+  <text x="325" y="171" font-family="system-ui, sans-serif" font-size="10" fill="white">👁 View</text>
+  
+  <!-- Alert 2 - Warning -->
+  <rect x="20" y="190" width="360" height="100" rx="8" fill="#451a03" stroke="#f97316" stroke-width="1"/>
+  <rect x="30" y="200" width="30" height="30" rx="6" fill="#7c2d12"/>
+  <text x="38" y="222" font-family="system-ui, sans-serif" font-size="14">⚠️</text>
+  <text x="70" y="215" font-family="system-ui, sans-serif" font-size="13" font-weight="bold" fill="#fdba74">Sarah Johnson</text>
+  <rect x="190" y="202" width="70" height="20" rx="4" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="202" y="216" font-family="system-ui, sans-serif" font-size="10" fill="#94a3b8">Room 205</text>
+  <text x="70" y="235" font-family="system-ui, sans-serif" font-size="12" fill="white">Warning: Elevated heart rate (115 bpm)</text>
+  <rect x="70" y="245" width="70" height="18" rx="4" fill="#1e293b"/>
+  <text x="80" y="258" font-family="system-ui, sans-serif" font-size="9" fill="#94a3b8">Heart Rate</text>
+  <text x="70" y="280" font-family="system-ui, sans-serif" font-size="10" fill="#64748b">🕐 5 minutes ago</text>
+  <rect x="250" y="265" width="60" height="24" rx="4" fill="#334155"/>
+  <text x="258" y="281" font-family="system-ui, sans-serif" font-size="10" fill="white">✓ Ack</text>
+  <rect x="315" y="265" width="55" height="24" rx="4" fill="#3b82f6"/>
+  <text x="325" y="281" font-family="system-ui, sans-serif" font-size="10" fill="white">👁 View</text>
+  
+  <!-- Alert 3 - Warning -->
+  <rect x="20" y="300" width="360" height="100" rx="8" fill="#451a03" stroke="#f97316" stroke-width="1"/>
+  <rect x="30" y="310" width="30" height="30" rx="6" fill="#7c2d12"/>
+  <text x="38" y="332" font-family="system-ui, sans-serif" font-size="14">⚠️</text>
+  <text x="70" y="325" font-family="system-ui, sans-serif" font-size="13" font-weight="bold" fill="#fdba74">Michael Chen</text>
+  <rect x="180" y="312" width="70" height="20" rx="4" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="192" y="326" font-family="system-ui, sans-serif" font-size="10" fill="#94a3b8">Room 312</text>
+  <text x="70" y="345" font-family="system-ui, sans-serif" font-size="12" fill="white">Warning: Blood pressure rising</text>
+  <rect x="70" y="355" width="90" height="18" rx="4" fill="#1e293b"/>
+  <text x="80" y="368" font-family="system-ui, sans-serif" font-size="9" fill="#94a3b8">Blood Pressure</text>
+  <text x="70" y="390" font-family="system-ui, sans-serif" font-size="10" fill="#64748b">🕐 12 minutes ago</text>
+  <rect x="250" y="375" width="60" height="24" rx="4" fill="#334155"/>
+  <text x="258" y="391" font-family="system-ui, sans-serif" font-size="10" fill="white">✓ Ack</text>
+  <rect x="315" y="375" width="55" height="24" rx="4" fill="#3b82f6"/>
+  <text x="325" y="391" font-family="system-ui, sans-serif" font-size="10" fill="white">👁 View</text>
+  
+  <!-- More alerts indicator -->
+  <text x="200" y="430" font-family="system-ui, sans-serif" font-size="12" fill="#64748b" text-anchor="middle">+ 5 more alerts</text>
+  
+  <!-- Footer -->
+  <text x="200" y="475" font-family="system-ui, sans-serif" font-size="11" fill="#475569" text-anchor="middle">Alert Panel - Real-time Notifications</text>
+</svg>

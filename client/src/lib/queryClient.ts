@@ -7,14 +7,39 @@ async function throwIfResNotOk(res: Response) {
   }
 }
 
+let csrfTokenPromise: Promise<string> | null = null;
+
+async function getCsrfToken(): Promise<string> {
+  if (!csrfTokenPromise) {
+    csrfTokenPromise = fetch("/api/csrf-token", { credentials: "include" })
+      .then(res => res.json())
+      .then(data => data.csrfToken)
+      .catch(err => {
+        console.error("Failed to fetch CSRF token", err);
+        csrfTokenPromise = null;
+        return "";
+      });
+  }
+  return csrfTokenPromise;
+}
+
 export async function apiRequest(
   method: string,
   url: string,
   data?: unknown | undefined,
 ): Promise<Response> {
+  const headers: Record<string, string> = data ? { "Content-Type": "application/json" } : {};
+
+  if (method !== "GET" && method !== "HEAD") {
+    const token = await getCsrfToken();
+    if (token) {
+      headers["CSRF-Token"] = token;
+    }
+  }
+
   const res = await fetch(url, {
     method,
-    headers: data ? { "Content-Type": "application/json" } : {},
+    headers,
     body: data ? JSON.stringify(data) : undefined,
     credentials: "include",
   });
@@ -28,18 +53,20 @@ export const getQueryFn: <T>(options: {
   on401: UnauthorizedBehavior;
 }) => QueryFunction<T> =
   ({ on401: unauthorizedBehavior }) =>
-  async ({ queryKey }) => {
-    const res = await fetch(queryKey.join("/") as string, {
-      credentials: "include",
-    });
+    async ({ queryKey }) => {
+      const res = await fetch(queryKey.join("/") as string, {
+        credentials: "include",
+      });
 
-    if (unauthorizedBehavior === "returnNull" && res.status === 401) {
-      return null;
-    }
+      if (unauthorizedBehavior === "returnNull" && res.status === 401) {
+        return null;
+      }
 
-    await throwIfResNotOk(res);
-    return await res.json();
-  };
+      await throwIfResNotOk(res);
+      return await res.json();
+    };
+
+import { errorService } from "./error-service";
 
 export const queryClient = new QueryClient({
   defaultOptions: {
@@ -52,6 +79,9 @@ export const queryClient = new QueryClient({
     },
     mutations: {
       retry: false,
+      onError: (error) => {
+        errorService.handleApiError(error);
+      },
     },
   },
 });

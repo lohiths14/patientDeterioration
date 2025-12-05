@@ -5,19 +5,19 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { 
-  Select, 
-  SelectContent, 
-  SelectItem, 
-  SelectTrigger, 
-  SelectValue 
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
 } from "@/components/ui/select";
 import { Link } from "wouter";
-import { 
-  Activity, 
-  AlertTriangle, 
-  TrendingUp, 
-  TrendingDown, 
+import {
+  Activity,
+  AlertTriangle,
+  TrendingUp,
+  TrendingDown,
   Minus,
   Users,
   Zap,
@@ -26,11 +26,11 @@ import {
   LayoutDashboard
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { Patient, Alert, WardSummary as WardSummaryType, RiskLevel } from "@shared/schema";
+import type { Patient, Alert, WardSummary as WardSummaryType, RiskLevel, VitalSigns } from "@shared/schema";
 
 const riskColors: Record<RiskLevel, string> = {
   low: "bg-emerald-500",
-  medium: "bg-amber-500", 
+  medium: "bg-amber-500",
   high: "bg-orange-500",
   critical: "bg-red-500",
 };
@@ -44,21 +44,21 @@ const riskBgColors: Record<RiskLevel, string> = {
 
 function RiskSparkline({ history, riskLevel }: { history: Patient["vitalsHistory"]; riskLevel: RiskLevel }) {
   if (!history || history.length < 2) return null;
-  
-  const recentHR = history.slice(-12).map(v => v.heartRate);
+
+  const recentHR = history.slice(-12).map((v: any) => (v as VitalSigns).heartRate);
   const min = Math.min(...recentHR);
   const max = Math.max(...recentHR);
   const range = max - min || 1;
-  
+
   const points = recentHR.map((val, i) => {
     const x = (i / (recentHR.length - 1)) * 60;
     const y = 20 - ((val - min) / range) * 16;
     return `${x},${y}`;
   }).join(" ");
 
-  const color = riskLevel === "critical" ? "#ef4444" : 
-                riskLevel === "high" ? "#f97316" :
-                riskLevel === "medium" ? "#eab308" : "#22c55e";
+  const color = riskLevel === "critical" ? "#ef4444" :
+    riskLevel === "high" ? "#f97316" :
+      riskLevel === "medium" ? "#eab308" : "#22c55e";
 
   return (
     <svg width="60" height="24" className="opacity-80">
@@ -79,12 +79,12 @@ function PatientHeatmapCell({ patient }: { patient: Patient }) {
     if (!patient.vitalsHistory || patient.vitalsHistory.length < 2) {
       return <Minus className="h-3 w-3" />;
     }
-    const latest = patient.vitalsHistory[patient.vitalsHistory.length - 1];
-    const prev = patient.vitalsHistory[patient.vitalsHistory.length - 2];
-    
+    const latest = (patient.vitalsHistory as any)[(patient.vitalsHistory as any).length - 1];
+    const prev = (patient.vitalsHistory as any)[(patient.vitalsHistory as any).length - 2];
+
     const latestScore = (latest.heartRate > 100 ? 1 : 0) + (latest.oxygenSaturation < 95 ? 2 : 0);
     const prevScore = (prev.heartRate > 100 ? 1 : 0) + (prev.oxygenSaturation < 95 ? 2 : 0);
-    
+
     if (latestScore > prevScore) return <TrendingUp className="h-3 w-3 text-red-400" />;
     if (latestScore < prevScore) return <TrendingDown className="h-3 w-3 text-emerald-400" />;
     return <Minus className="h-3 w-3 text-muted-foreground" />;
@@ -92,10 +92,10 @@ function PatientHeatmapCell({ patient }: { patient: Patient }) {
 
   return (
     <Link href={`/patient/${patient.id}`}>
-      <div 
+      <div
         className={cn(
           "p-3 rounded-lg border-2 cursor-pointer transition-all hover:scale-105 hover-elevate",
-          riskBgColors[patient.riskLevel]
+          riskBgColors[patient.riskLevel as RiskLevel]
         )}
         data-testid={`heatmap-cell-${patient.id}`}
       >
@@ -106,8 +106,8 @@ function PatientHeatmapCell({ patient }: { patient: Patient }) {
           {getTrendIcon()}
         </div>
         <div className="flex items-center justify-between">
-          <Badge 
-            variant="outline" 
+          <Badge
+            variant="outline"
             className={cn(
               "text-xs px-1.5",
               patient.riskLevel === "critical" && "border-red-500 text-red-500",
@@ -116,7 +116,7 @@ function PatientHeatmapCell({ patient }: { patient: Patient }) {
           >
             {patient.roomNumber}
           </Badge>
-          <RiskSparkline history={patient.vitalsHistory} riskLevel={patient.riskLevel} />
+          <RiskSparkline history={patient.vitalsHistory as any} riskLevel={patient.riskLevel as RiskLevel} />
         </div>
         <div className="mt-2 text-xs text-muted-foreground">
           <div className="flex justify-between">
@@ -131,24 +131,24 @@ function PatientHeatmapCell({ patient }: { patient: Patient }) {
 
 function RiskDistributionBar({ summary }: { summary: WardSummaryType }) {
   const total = summary.totalPatients || 1;
-  
+
   return (
     <div className="space-y-2">
       <div className="flex h-4 rounded-full overflow-hidden">
-        <div 
-          className="bg-red-500 transition-all" 
+        <div
+          className="bg-red-500 transition-all"
           style={{ width: `${(summary.criticalRisk / total) * 100}%` }}
         />
-        <div 
-          className="bg-orange-500 transition-all" 
+        <div
+          className="bg-orange-500 transition-all"
           style={{ width: `${(summary.highRisk / total) * 100}%` }}
         />
-        <div 
-          className="bg-amber-500 transition-all" 
+        <div
+          className="bg-amber-500 transition-all"
           style={{ width: `${(summary.mediumRisk / total) * 100}%` }}
         />
-        <div 
-          className="bg-emerald-500 transition-all" 
+        <div
+          className="bg-emerald-500 transition-all"
           style={{ width: `${(summary.lowRisk / total) * 100}%` }}
         />
       </div>
@@ -193,8 +193,8 @@ export default function CommandCenter() {
   });
 
   const activeAlerts = alerts?.filter(a => a.status === "active") || [];
-  
-  const filteredPatients = patients?.filter(p => 
+
+  const filteredPatients = patients?.filter(p =>
     selectedWard === "all" || p.ward === selectedWard
   ) || [];
 
@@ -332,7 +332,7 @@ export default function CommandCenter() {
                 {filteredPatients
                   .sort((a, b) => {
                     const order = { critical: 0, high: 1, medium: 2, low: 3 };
-                    return order[a.riskLevel] - order[b.riskLevel];
+                    return order[a.riskLevel as RiskLevel] - order[b.riskLevel as RiskLevel];
                   })
                   .map(patient => (
                     <PatientHeatmapCell key={patient.id} patient={patient} />
@@ -353,7 +353,7 @@ export default function CommandCenter() {
             <CardContent>
               <div className="space-y-3">
                 {activeAlerts.slice(0, 5).map((alert, index) => (
-                  <div 
+                  <div
                     key={alert.id}
                     className="flex items-center gap-4 p-3 rounded-lg bg-muted/50"
                   >

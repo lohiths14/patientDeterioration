@@ -1,0 +1,175 @@
+name: Security Scan
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+  schedule:
+    # Run daily at 2 AM UTC
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+
+jobs:
+  npm-audit:
+    name: NPM Security Audit
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+          cache: 'npm'
+      
+      - name: Install dependencies
+        run: npm ci
+      
+      - name: Run npm audit
+        run: npm audit --audit-level=high
+        continue-on-error: true
+      
+      - name: Run npm audit (JSON output)
+        run: npm audit --json > npm-audit.json
+        continue-on-error: true
+      
+      - name: Upload audit results
+        uses: actions/upload-artifact@v4
+        with:
+          name: npm-audit-results
+          path: npm-audit.json
+          retention-days: 30
+
+  codeql:
+    name: CodeQL Analysis
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    
+    strategy:
+      fail-fast: false
+      matrix:
+        language: ['javascript-typescript']
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: ${{ matrix.language }}
+          queries: security-and-quality
+      
+      - name: Autobuild
+        uses: github/codeql-action/autobuild@v3
+      
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v3
+        with:
+          category: "/language:${{ matrix.language }}"
+
+  dependency-review:
+    name: Dependency Review
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      
+      - name: Dependency Review
+        uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high
+          allow-licenses: MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC
+
+  secrets-scan:
+    name: Secret Detection
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      
+      - name: TruffleHog Secret Scan
+        uses: trufflesecurity/trufflehog@main
+        with:
+          path: ./
+          base: ${{ github.event.repository.default_branch }}
+          head: HEAD
+          extra_args: --debug --only-verified
+
+  security-headers:
+    name: Security Headers Check
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+          cache: 'npm'
+      
+      - name: Install dependencies
+        run: npm ci
+      
+      - name: Build application
+        run: npm run build
+        env:
+          NODE_ENV: production
+      
+      - name: Start server for testing
+        run: |
+          npm start &
+          sleep 10
+        env:
+          NODE_ENV: production
+          SESSION_SECRET: test-secret-for-ci-only-not-production
+          CSRF_SECRET: test-csrf-secret-for-ci-only
+      
+      - name: Check security headers
+        run: |
+          response=$(curl -s -I http://localhost:5000)
+          echo "$response"
+          
+          # Check for required security headers
+          if echo "$response" | grep -qi "x-frame-options"; then
+            echo "✓ X-Frame-Options header present"
+          else
+            echo "✗ X-Frame-Options header missing"
+            exit 1
+          fi
+          
+          if echo "$response" | grep -qi "x-content-type-options"; then
+            echo "✓ X-Content-Type-Options header present"
+          else
+            echo "✗ X-Content-Type-Options header missing"
+            exit 1
+          fi
+
+  notify:
+    name: Security Alert Notification
+    runs-on: ubuntu-latest
+    needs: [npm-audit, codeql, secrets-scan]
+    if: failure()
+    
+    steps:
+      - name: Send notification
+        run: |
+          echo "Security scan failed - check workflow logs for details"
+          # Add Slack/Discord notification here if NOTIFICATION_WEBHOOK is configured
+          # curl -X POST -H 'Content-type: application/json' \
+          #   --data '{"text":"⚠️ Security scan failed! Check GitHub Actions for details."}' \
+          #   ${{ secrets.NOTIFICATION_WEBHOOK }}

@@ -2,13 +2,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { 
-  Bell, 
-  AlertTriangle, 
-  XCircle, 
-  Check, 
+import {
+  Bell,
+  AlertTriangle,
+  XCircle,
+  Check,
   Eye,
-  Clock 
+  Clock
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Link } from "wouter";
@@ -35,9 +35,9 @@ export function AlertPanel({ alerts, onAcknowledge, compact = false }: AlertPane
           </div>
         ) : (
           activeAlerts.slice(0, 5).map(alert => (
-            <AlertItem 
-              key={alert.id} 
-              alert={alert} 
+            <AlertItem
+              key={alert.id}
+              alert={alert}
               onAcknowledge={onAcknowledge}
               compact
             />
@@ -87,9 +87,9 @@ export function AlertPanel({ alerts, onAcknowledge, compact = false }: AlertPane
           ) : (
             <div className="space-y-3">
               {activeAlerts.map(alert => (
-                <AlertItem 
-                  key={alert.id} 
-                  alert={alert} 
+                <AlertItem
+                  key={alert.id}
+                  alert={alert}
                   onAcknowledge={onAcknowledge}
                 />
               ))}
@@ -99,9 +99,9 @@ export function AlertPanel({ alerts, onAcknowledge, compact = false }: AlertPane
                     Acknowledged
                   </p>
                   {acknowledgedAlerts.slice(0, 3).map(alert => (
-                    <AlertItem 
-                      key={alert.id} 
-                      alert={alert} 
+                    <AlertItem
+                      key={alert.id}
+                      alert={alert}
                       onAcknowledge={onAcknowledge}
                     />
                   ))}
@@ -127,7 +127,7 @@ function AlertItem({ alert, onAcknowledge, compact = false }: AlertItemProps) {
   const isActive = alert.status === "active";
 
   return (
-    <div 
+    <div
       className={cn(
         "p-3 rounded-lg border transition-all",
         isActive && isCritical && "bg-destructive/10 border-destructive/30",
@@ -166,10 +166,10 @@ function AlertItem({ alert, onAcknowledge, compact = false }: AlertItemProps) {
           </p>
 
           <div className="flex flex-wrap gap-1 mb-2">
-            {alert.triggeredVitals.map(vital => (
-              <Badge 
-                key={vital} 
-                variant="secondary" 
+            {(alert.triggeredVitals as string[]).map((vital) => (
+              <Badge
+                key={vital}
+                variant="secondary"
                 className="text-xs"
               >
                 {vital}

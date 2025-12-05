@@ -1,0 +1,22 @@
+{
+    "app": {
+        "title": "Patient Deterioration Prediction",
+        "subtitle": "AI-Powered Clinical Decision Support"
+    },
+    "header": {
+        "refresh": "Refresh data",
+        "notifications": "Notifications",
+        "userMenu": "User menu",
+        "logout": "Log out"
+    },
+    "common": {
+        "loading": "Loading...",
+        "error": "Error",
+        "success": "Success",
+        "save": "Save",
+        "cancel": "Cancel",
+        "delete": "Delete",
+        "edit": "Edit",
+        "view": "View"
+    }
+}

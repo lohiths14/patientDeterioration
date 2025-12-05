@@ -1,33 +1,44 @@
 import { useRoute, Link } from "wouter";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Header } from "@/components/header";
 import { VitalSignCard } from "@/components/vital-sign-card";
 import { VitalsChart } from "@/components/vitals-chart";
 import { RiskBadge } from "@/components/risk-badge";
 import { AICopilotPanel } from "@/components/ai-copilot-panel";
 import { ScenarioSimulator } from "@/components/scenario-simulator";
+import { Medications } from "@/components/medications";
+import { Prescriptions } from "@/components/prescriptions";
+import { ReportUpload } from "@/components/report-upload";
+import { DailyCheckComponent } from "@/components/daily-check";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { 
-  ArrowLeft, 
-  MapPin, 
-  Calendar, 
-  Stethoscope, 
+import {
+  ArrowLeft,
+  MapPin,
+  Calendar,
+  Stethoscope,
   Clock,
   Brain,
   TrendingUp,
   AlertTriangle,
   FileText,
   Beaker,
-  Sparkles
+  Sparkles,
+  Download,
+  CheckCircle,
+  AlertOctagon,
+  ShieldAlert
 } from "lucide-react";
 import { format, formatDistanceToNow } from "date-fns";
-import type { Patient } from "@shared/schema";
+import type { Patient, RiskLevel, Medication, Prescription } from "@shared/schema";
 import { vitalRanges } from "@shared/schema";
+import { generatePatientReport } from "@/lib/pdf-export";
 
 function isVitalAbnormal(type: keyof typeof vitalRanges, value: number): boolean {
   const range = vitalRanges[type];
@@ -53,6 +64,52 @@ export default function PatientDetail() {
     queryKey: ["/api/patients", patientId],
     enabled: !!patientId,
     refetchInterval: 5000,
+  });
+
+  const { data: medications } = useQuery<Medication[]>({
+    queryKey: [`/api/patients/${patientId}/medications`],
+    enabled: !!patientId,
+  });
+
+  const { data: prescriptions } = useQuery<Prescription[]>({
+    queryKey: [`/api/patients/${patientId}/prescriptions`],
+    enabled: !!patientId,
+  });
+
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  const markNormalMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("POST", `/api/patients/${patientId}/mark-normal`);
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/patients", patientId] });
+      toast({ title: "Patient marked as normal", description: "Risk level reset and alerts resolved." });
+    },
+  });
+
+  const markCriticalMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("POST", `/api/patients/${patientId}/mark-critical`);
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/patients", patientId] });
+      toast({ title: "Patient marked as critical", description: "Risk level set to critical. Alert created.", variant: "destructive" });
+    },
+  });
+
+  const markHighRiskMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("POST", `/api/patients/${patientId}/mark-high-risk`);
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/patients", patientId] });
+      toast({ title: "Patient marked as high risk", description: "Risk level set to high. Alert created." });
+    },
   });
 
   if (isLoading) {
@@ -127,9 +184,44 @@ export default function PatientDetail() {
               Back to Dashboard
             </Button>
           </Link>
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Clock className="h-4 w-4" />
-            <span>Last updated: {format(new Date(vitals.timestamp), "HH:mm:ss")}</span>
+          <div className="flex items-center gap-3 flex-wrap">
+            <Button
+              onClick={() => generatePatientReport(patient, medications || [], prescriptions || [])}
+              className="gap-2"
+            >
+              Export PDF
+            </Button>
+            <Button
+              variant="outline"
+              className="gap-2 text-green-600 hover:text-green-700 hover:bg-green-50"
+              onClick={() => markNormalMutation.mutate()}
+              disabled={markNormalMutation.isPending || patient.riskLevel === "low"}
+            >
+              <CheckCircle className="h-4 w-4" />
+              Mark as Normal
+            </Button>
+            <Button
+              variant="outline"
+              className="gap-2 text-amber-600 hover:text-amber-700 hover:bg-amber-50"
+              onClick={() => markHighRiskMutation.mutate()}
+              disabled={markHighRiskMutation.isPending || patient.riskLevel === "high"}
+            >
+              <ShieldAlert className="h-4 w-4" />
+              Mark as High Risk
+            </Button>
+            <Button
+              variant="outline"
+              className="gap-2 text-red-600 hover:text-red-700 hover:bg-red-50"
+              onClick={() => markCriticalMutation.mutate()}
+              disabled={markCriticalMutation.isPending || patient.riskLevel === "critical"}
+            >
+              <AlertOctagon className="h-4 w-4" />
+              Mark as Critical
+            </Button>
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Clock className="h-4 w-4" />
+              <span>Last updated: {format(new Date(vitals.timestamp), "HH:mm:ss")}</span>
+            </div>
           </div>
         </div>
 
@@ -151,7 +243,7 @@ export default function PatientDetail() {
                       {patient.age} years old, {patient.gender.charAt(0).toUpperCase() + patient.gender.slice(1)}
                     </p>
                     <div className="mt-2">
-                      <RiskBadge level={patient.riskLevel} score={patient.riskScore} showScore size="lg" />
+                      <RiskBadge level={patient.riskLevel as RiskLevel} score={patient.riskScore} showScore size="lg" />
                     </div>
                   </div>
                 </div>
@@ -224,8 +316,8 @@ export default function PatientDetail() {
                     value={`${vitals.bloodPressureSystolic}/${vitals.bloodPressureDiastolic}`}
                     unit="mmHg"
                     trend={getVitalTrend(patient.vitalsHistory, "bloodPressureSystolic")}
-                    isAbnormal={isVitalAbnormal("bloodPressureSystolic", vitals.bloodPressureSystolic) || 
-                               isVitalAbnormal("bloodPressureDiastolic", vitals.bloodPressureDiastolic)}
+                    isAbnormal={isVitalAbnormal("bloodPressureSystolic", vitals.bloodPressureSystolic) ||
+                      isVitalAbnormal("bloodPressureDiastolic", vitals.bloodPressureDiastolic)}
                   />
                   <VitalSignCard
                     type="oxygenSaturation"
@@ -253,7 +345,7 @@ export default function PatientDetail() {
             </Card>
 
             <Tabs defaultValue="insights" className="w-full">
-              <TabsList className="grid w-full grid-cols-2">
+              <TabsList className="grid w-full grid-cols-3">
                 <TabsTrigger value="insights" className="gap-2" data-testid="tab-ai-insights">
                   <Sparkles className="h-4 w-4" />
                   AI Insights
@@ -262,14 +354,26 @@ export default function PatientDetail() {
                   <TrendingUp className="h-4 w-4" />
                   Vital History
                 </TabsTrigger>
+                <TabsTrigger value="clinical" className="gap-2">
+                  <Stethoscope className="h-4 w-4" />
+                  Clinical Care
+                </TabsTrigger>
               </TabsList>
               <TabsContent value="insights" className="mt-4">
                 <AICopilotPanel patientId={patient.id} />
               </TabsContent>
               <TabsContent value="history" className="mt-4">
                 {patient.vitalsHistory && patient.vitalsHistory.length > 0 && (
-                  <VitalsChart history={patient.vitalsHistory} />
+                  <VitalsChart history={patient.vitalsHistory as any} />
                 )}
+              </TabsContent>
+              <TabsContent value="clinical" className="mt-4 space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <DailyCheckComponent patientId={patient.id} />
+                  <ReportUpload patientId={patient.id} />
+                </div>
+                <Medications patientId={patient.id} />
+                <Prescriptions patientId={patient.id} />
               </TabsContent>
             </Tabs>
           </div>

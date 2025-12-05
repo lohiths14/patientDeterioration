@@ -4,17 +4,27 @@ import { cn } from "@/lib/utils"
 
 const Card = React.forwardRef<
   HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement>
->(({ className, ...props }, ref) => (
-  <div
-    ref={ref}
-    className={cn(
-      "shadcn-card rounded-xl border bg-card border-card-border text-card-foreground shadow-sm",
-      className
-    )}
-    {...props}
-  />
-));
+  React.HTMLAttributes<HTMLDivElement> & { variant?: "default" | "glass" | "elevated" | "outline" }
+>(({ className, variant = "default", ...props }, ref) => {
+  const variants = {
+    default: "bg-card text-card-foreground shadow-sm border-border/50",
+    glass: "bg-white/10 backdrop-blur-md border-white/20 text-card-foreground shadow-lg hover:bg-white/15 transition-colors",
+    elevated: "bg-card text-card-foreground shadow-lg hover:shadow-xl transition-shadow border-border/50",
+    outline: "bg-transparent border-2 border-border text-card-foreground hover:bg-accent/5 transition-colors",
+  }
+
+  return (
+    <div
+      ref={ref}
+      className={cn(
+        "rounded-xl border transition-all duration-300",
+        variants[variant],
+        className
+      )}
+      {...props}
+    />
+  )
+});
 Card.displayName = "Card"
 
 const CardHeader = React.forwardRef<
